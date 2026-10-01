@@ -2,9 +2,10 @@
 import express, { Application } from 'express';
 import { env } from './config/env.js'
 import { obtenerEstadoConexion } from './config/database.js';
+import { Supermercado } from './models/supermercados.models.js';
+import mongoose from 'mongoose';
 
 const app: Application = express();
-const PORT = process.env.PORT || 3000;
 
 
 app.use(express.json());
@@ -15,6 +16,27 @@ app.get('/api/health', (req, res) => {
         servidor: 'funcionando',
         baseDatos: obtenerEstadoConexion(),
     });
+});
+
+app.get('/api/health/collections', async (req, res) => {
+    const colecciones = await mongoose.connection.db?.listCollections().toArray();
+    const nombres = colecciones?.map((c) => c.name) ?? [];
+    res.json({
+        baseDatos: env.MONGODB_URI,
+        total: nombres.length,
+        colecciones: nombres,
+    });
+});
+
+app.post('/api/Supermercados', async (req, res) => {
+    const datos = req.body;
+    const nuevo = new Supermercado({
+        nombre: datos.nombre,
+        direccion: datos.direccion,
+        zona: datos.zona,
+    });
+    await nuevo.save();
+    res.status(201).json(nuevo);
 });
 
 export default app;
