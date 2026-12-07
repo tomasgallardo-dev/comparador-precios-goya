@@ -1,5 +1,6 @@
 //Mi servidor: la configuración, los middlewares, las rutas.
 import express, { Application } from 'express';
+import authRouter from './auth/auth.routes.js';
 import { env } from './config/env.js'
 import { obtenerEstadoConexion } from './config/database.js';
 import { Supermercado } from './models/supermercados.models.js';
@@ -9,6 +10,8 @@ const app: Application = express();
 
 
 app.use(express.json());
+
+app.use('/api/auth', authRouter);
 
 app.get('/api/health', (req, res) => {
     res.json({
