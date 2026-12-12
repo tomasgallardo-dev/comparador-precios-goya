@@ -3,15 +3,25 @@ import express, { Application } from 'express';
 import authRouter from './auth/auth.routes.js';
 import { env } from './config/env.js'
 import { obtenerEstadoConexion } from './config/database.js';
-import { Supermercado } from './models/supermercados.models.js';
+import supermercadoRouter from './routes/supermercado.routes.js';
+import productoRouter from './routes/producto.routes.js';
+import precioRouter from './routes/precio.routes.js';
+import { errorHandler } from './middlewares/errorHandler.js';
 import mongoose from 'mongoose';
 
 const app: Application = express();
 
 
+
 app.use(express.json());
 
 app.use('/api/auth', authRouter);
+
+app.use('/api/supermercados', supermercadoRouter);
+
+app.use('/api/productos', productoRouter);
+
+app.use('/api/precios', precioRouter);
 
 app.get('/api/health', (req, res) => {
     res.json({
@@ -31,15 +41,10 @@ app.get('/api/health/collections', async (req, res) => {
     });
 });
 
-app.post('/api/Supermercados', async (req, res) => {
-    const datos = req.body;
-    const nuevo = new Supermercado({
-        nombre: datos.nombre,
-        direccion: datos.direccion,
-        zona: datos.zona,
-    });
-    await nuevo.save();
-    res.status(201).json(nuevo);
+app.use(errorHandler);
+
+app.use((req, res) => {
+    res.status(404).json({ error: 'Ruta no encontrada' });
 });
 
 export default app;

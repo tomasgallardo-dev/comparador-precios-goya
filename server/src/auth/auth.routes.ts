@@ -3,10 +3,12 @@ import { requireAuth, requireAdmin } from './middlewares.js';
 import { Usuario } from '../models/usuario.model.js';
 import { hashearPassword, verificarPassword } from './password.js';
 import { generarAccessToken, generarRefreshToken, verificarRefreshToken } from './tokens.js';
+import { validate } from '../middlewares/validate.js';
+import { registroSchema, loginSchema } from '../validators/auth.schema.js';
 
 const router = Router();
 
-router.post('/register', async (req, res) => {
+router.post('/register', validate(registroSchema), async (req, res) => {
   const { nombre, email, password } = req.body;
 
   const existe = await Usuario.findOne({ email });
@@ -33,7 +35,7 @@ router.post('/register', async (req, res) => {
   });
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', validate(loginSchema), async (req, res) => {
   const { email, password } = req.body;
 
   const usuario = await Usuario.findOne({ email });

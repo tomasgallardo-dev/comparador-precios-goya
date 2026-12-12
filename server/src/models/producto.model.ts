@@ -15,13 +15,15 @@ const productoSchema = new Schema<IProducto>({
     unidad: { type: String, required: true },
     codigoBarras: {
         type: String,
-        required: false,
-        unique: true,
-        partialFilterExpression: { codigoBarras: { $type: 'string' } } }
-},
-{ timestamps: true }
-);
+        required: false
+    }
+}, { timestamps: true });
 
 productoSchema.index({ nombre: 'text', marca: 'text' });
+
+productoSchema.index(
+  { codigoBarras: 1 },
+  { unique: true, partialFilterExpression: { codigoBarras: { $type: 'string' } } }
+);
 
 export const Producto = model<IProducto>('Producto', productoSchema);
