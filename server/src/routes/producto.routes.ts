@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { Precio } from '../models/precio.model.js';
 import { Producto } from '../models/producto.model.js';
 import { requireAuth } from '../auth/middlewares.js';
 import { validate } from '../middlewares/validate.js';
@@ -20,7 +21,18 @@ router.get('/:id', async (req, res) => {
     if (!producto) {
         return res.status(404).json({ message: 'Producto no encontrado' });
     }
-    res.json(producto);
+
+    const precios = await Precio.find({ producto: producto._id })
+    .populate('supermercado', 'nombre zona')
+    .sort({ precio: 1 });
+
+    const comparacion = precios.map((p) => ({
+        supermercado: p.supermercado,
+        precio: Number(p.precio.toString()),
+        fecha: p.fecha,
+    })); 
+
+    res.json({ producto, precios: comparacion });
 });
 
 router.post('/', requireAuth, validate(crearProductoSchema), async (req, res) => {

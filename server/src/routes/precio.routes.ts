@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { Producto } from '../models/producto.model.js';
+import { Supermercado } from '../models/supermercado.models.js';
 import { Precio } from '../models/precio.model.js';
 import { requireAuth } from '../auth/middlewares.js';
 import { validate } from '../middlewares/validate.js';
@@ -8,6 +10,16 @@ const router = Router();
 
 router.post('/', requireAuth, validate(crearPrecioSchema), async (req, res) => {
     const { producto, supermercado, precio, precioAnterior } = req.body;
+
+    const existeProducto = await Producto.findById(producto);
+    if (!existeProducto) {
+        return res.status(404).json({ message: 'Producto no encontrado' });
+    }
+
+    const existeSupermercado = await Supermercado.findById(supermercado);
+    if (!existeSupermercado) {
+        return res.status(404).json({ message: 'Supermercado no encontrado' });
+    }
 
     const nuevoPrecio = await Precio.create({
         producto,
