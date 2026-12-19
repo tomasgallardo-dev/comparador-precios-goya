@@ -40,10 +40,11 @@ export default function ProductoDetalleScreen({ productoId, onVolver }: Props) {
       <FlatList
         data={detalle.precios}
         keyExtractor={(item, index) => item.supermercado._id + index}
-        renderItem={({ item }) => (
-          <View style={styles.card}>
+        renderItem={({ item, index }) => (
+          <View style={[styles.card, index === 0 && styles.cardDestacado]}>
             <Text style={styles.cardTitulo}>{item.supermercado.nombre}</Text>
             <Text>${item.precio.toFixed(2)}</Text>
+            {index === 0 && <Text style={styles.cardDestacadoTexto}>Precio más bajo</Text>}
           </View>
         )}
       />
@@ -58,4 +59,6 @@ const styles = StyleSheet.create({
   subtitulo: { fontSize: 16, color: '#555', marginBottom: 16 },
   card: { borderWidth: 1, borderColor: '#ddd', borderRadius: 8, padding: 12, marginBottom: 10 },
   cardTitulo: { fontSize: 16, fontWeight: 'bold' },
+  cardDestacado: { backgroundColor: '#e8f5e9', borderColor: '#2e7d32' },
+  cardDestacadoTexto: { color: '#2e7d32', fontWeight: 'bold' },
 });
